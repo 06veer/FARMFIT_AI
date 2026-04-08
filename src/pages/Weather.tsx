@@ -4,8 +4,8 @@ import { Cloud, Sun, CloudRain, CloudSnow } from "lucide-react";
 import axios from "axios";
 
 // Use the same API key for both Geocoding and Weather APIs
-const GEO_KEY = "";
-const WEATHER_KEY = "";
+const GEO_KEY = "AIzaSyCPDHU-JH3wl8XZpWlE9Qu2rYEUSqXGVlQ";
+const WEATHER_KEY = "AIzaSyCPDHU-JH3wl8XZpWlE9Qu2rYEUSqXGVlQ";
 
 const WeatherIcon = ({ condition, className }: { condition: string; className?: string }) => {
   switch (condition) {

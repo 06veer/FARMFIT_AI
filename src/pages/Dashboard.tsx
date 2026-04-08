@@ -90,7 +90,7 @@ const Dashboard = () => {
           
           <div className="flex items-center gap-2">
             <div className="flex border rounded-lg bg-background">
-              {["24h", "7d", "30d"].map((range) => (
+              {["24h", "7d"].map((range) => (
                 <Button
                   key={range}
                   variant={selectedTimeRange === range ? "default" : "ghost"}
