@@ -20,17 +20,17 @@ import {
   Leaf
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { loginUser, registerUser } from "@/lib/auth";
+import { useAuth } from "@/hooks/useAuth";
 import logo from '@/assets/logo.png';
 import heroImage from "@/assets/agri.webp";
 
 const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("login");
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { login, signup, loading: isLoading } = useAuth();
 
   const [loginForm, setLoginForm] = useState({
     email: "",
@@ -99,10 +99,8 @@ const Login = () => {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
 
-    const result = loginUser(loginForm.email, loginForm.password);
-    setIsLoading(false);
+    const result = await login(loginForm.email, loginForm.password);
 
     if (!result.ok) {
       toast({
@@ -141,10 +139,7 @@ const Login = () => {
       return;
     }
 
-    setIsLoading(true);
-
-    const result = registerUser(signupForm.name, signupForm.email, signupForm.password);
-    setIsLoading(false);
+    const result = await signup(signupForm.name, signupForm.email, signupForm.password);
 
     if (!result.ok) {
       toast({
