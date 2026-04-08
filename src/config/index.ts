@@ -18,6 +18,13 @@ export const config = {
     timeout: parseInt(getEnvVariable("API_TIMEOUT", "30000"), 10),
   },
 
+  // Weather & Maps Configuration
+  weather: {
+    googleMapsApiKey: getEnvVariable("GOOGLE_MAPS_API_KEY"),
+    googleWeatherApiKey: getEnvVariable("GOOGLE_WEATHER_API_KEY"),
+    weatherApiKey: getEnvVariable("WEATHER_API_KEY"),
+  },
+
   // Feature Flags
   features: {
     analyticsEnabled: getEnvVariable("ENABLE_ANALYTICS", "false") === "true",

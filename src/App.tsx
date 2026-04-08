@@ -21,6 +21,7 @@ import Upload from "./pages/Upload";
 import NotFound from "./pages/NotFound";
 import PageWrapper from "./components/PageWrapper";
 import HomeLayout from "./components/HomeLayout";
+import ProtectedRoute from "@/components/ProtectedRoute";
 
 // Lazy load heavy components
 const CropHealth = lazy(() => import("./pages/CropHealth"));
@@ -63,19 +64,19 @@ function AnimatedRoutes() {
         <Route path="/logged-out" element={<PageWrapper><LoggedOut /></PageWrapper>} />
 
         {/* Standard Layout Routes */}
-        <Route path="/upload" element={<Layout><Upload /></Layout>} />
+        <Route path="/upload" element={<ProtectedRoute><Layout><Upload /></Layout></ProtectedRoute>} />
         <Route path="/about" element={<Layout><PageWrapper><About /></PageWrapper></Layout>} />
         <Route path="/contact" element={<Layout><PageWrapper><Contact /></PageWrapper></Layout>} />
 
         {/* Dashboard Routes */}
-        <Route path="/dashboard" element={<Layoutnew><DashboardLayout><Dashboard /></DashboardLayout></Layoutnew>} />
+        <Route path="/dashboard" element={<ProtectedRoute><Layoutnew><DashboardLayout><Dashboard /></DashboardLayout></Layoutnew></ProtectedRoute>} />
         
         {/* Lazy loaded heavy routes */}
         <Route 
           path="/crop-health" 
           element={
             <Suspense fallback={<LoadingFallback />}>
-              <Layoutnew><DashboardLayout><CropHealth /></DashboardLayout></Layoutnew>
+              <ProtectedRoute><Layoutnew><DashboardLayout><CropHealth /></DashboardLayout></Layoutnew></ProtectedRoute>
             </Suspense>
           } 
         />
@@ -83,7 +84,7 @@ function AnimatedRoutes() {
           path="/live-alerts" 
           element={
             <Suspense fallback={<LoadingFallback />}>
-              <Layoutnew><DashboardLayout><LiveAlerts /></DashboardLayout></Layoutnew>
+              <ProtectedRoute><Layoutnew><DashboardLayout><LiveAlerts /></DashboardLayout></Layoutnew></ProtectedRoute>
             </Suspense>
           } 
         />
@@ -91,7 +92,7 @@ function AnimatedRoutes() {
           path="/weather" 
           element={
             <Suspense fallback={<LoadingFallback />}>
-              <Layoutnew><DashboardLayout><Indexcopy /></DashboardLayout></Layoutnew>
+              <ProtectedRoute><Layoutnew><DashboardLayout><Indexcopy /></DashboardLayout></Layoutnew></ProtectedRoute>
             </Suspense>
           } 
         />
@@ -99,7 +100,7 @@ function AnimatedRoutes() {
           path="/EnvironmentalConditions" 
           element={
             <Suspense fallback={<LoadingFallback />}>
-              <Layoutnew><DashboardLayout><EnvironmentalConditions /></DashboardLayout></Layoutnew>
+              <ProtectedRoute><Layoutnew><DashboardLayout><EnvironmentalConditions /></DashboardLayout></Layoutnew></ProtectedRoute>
             </Suspense>
           } 
         />

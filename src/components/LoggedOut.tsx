@@ -4,13 +4,13 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { useToast } from "@/hooks/use-toast";
+import { logoutUser } from "@/lib/auth";
 
 const LogoutConfirm = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const handleLogout = () => {
-    // Remove login flag
-    localStorage.removeItem("isLoggedIn");
+    logoutUser();
 
     // Show toast
     toast({

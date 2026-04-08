@@ -410,7 +410,7 @@ const Upload: React.FC = () => {
                   </Badge>
                 </p>
                 <p className="text-xl mb-[1vh]">
-                  Pesticide Level: {result.dataset_analysis.pesticide_amount_ppm} PPM
+                  Pesticide Level: {result.dataset_analysis.pesticide_level_ppm} PPM
                 </p>
                 <p className="text-xl mb-[1vh]">
                   Growth Stage: {result.dataset_analysis.growth_stage}

@@ -7,15 +7,14 @@ import { Menu, X } from "lucide-react";
 import logo from '@/assets/logo.png';
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { isAuthenticated, logoutUser } from "@/lib/auth";
 
 const HomeNavbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("Home");
   const [isMobile, setIsMobile] = useState(false);
 
-  const [isLoggedIn, setIsLoggedIn] = useState(() => {
-  return localStorage.getItem("isLoggedIn") === "true";
-});
+  const [isLoggedIn, setIsLoggedIn] = useState(() => isAuthenticated());
 
   const location = useLocation();
   const navigate = useNavigate();
@@ -40,9 +39,23 @@ const HomeNavbar = () => {
     const handleResize = () => {
       setIsMobile(window.innerWidth < 768);
     };
+
+    const syncAuthState = () => {
+      setIsLoggedIn(isAuthenticated());
+    };
+
     handleResize();
+    syncAuthState();
+
     window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
+    window.addEventListener("auth-change", syncAuthState);
+    window.addEventListener("storage", syncAuthState);
+
+    return () => {
+      window.removeEventListener("resize", handleResize);
+      window.removeEventListener("auth-change", syncAuthState);
+      window.removeEventListener("storage", syncAuthState);
+    };
   }, []);
 
   const LoggedIn = () =>{
@@ -51,7 +64,7 @@ const HomeNavbar = () => {
   // inside Navbar component
 
 const handleLogout = () => {
-  localStorage.removeItem("isLoggedIn");
+  logoutUser();
   setIsLoggedIn(false);
   navigate("/logged-out"); // optional: redirect to home after logout
 };

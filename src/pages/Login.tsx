@@ -20,6 +20,7 @@ import {
   Leaf
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { loginUser, registerUser } from "@/lib/auth";
 import logo from '@/assets/logo.png';
 import heroImage from "@/assets/agri.webp";
 
@@ -30,9 +31,6 @@ const Login = () => {
   const [activeTab, setActiveTab] = useState("login");
   const navigate = useNavigate();
   const { toast } = useToast();
-  const [isLoggedIn, setIsLoggedIn] = useState(() => {
-    return localStorage.getItem("isLoggedIn") === "true";
-  });
 
   const [loginForm, setLoginForm] = useState({
     email: "",
@@ -45,8 +43,6 @@ const Login = () => {
     password: "",
     confirmPassword: ""
   });
-
-  const [tab, setTab] = useState("login");
 
   const passwordStrength = (password: string) => {
     let strength = 0;
@@ -101,25 +97,27 @@ const Login = () => {
     { icon: CheckCircle, text: "24/7 support included" }
   ];
 
-  const ishandleLogin = () => {
-    localStorage.setItem("isLoggedIn", "true");
-    setIsLoggedIn(true);
-    navigate("/dashboard");
-  };
-
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
 
-    // Simulate API call
-    setTimeout(() => {
-      setIsLoading(false);
+    const result = loginUser(loginForm.email, loginForm.password);
+    setIsLoading(false);
+
+    if (!result.ok) {
+      toast({
+        title: "Login Failed",
+        description: result.message,
+        variant: "destructive",
+      });
+      return;
+    }
+
       toast({
         title: "Login Successful! 🎉",
         description: "Welcome back to FarmFit AI!",
       });
-      ishandleLogin();
-    }, 1500);
+      navigate("/dashboard");
   };
 
   const handleSignup = async (e: React.FormEvent) => {
@@ -145,15 +143,35 @@ const Login = () => {
 
     setIsLoading(true);
 
-    // Simulate API call
-    setTimeout(() => {
-      setIsLoading(false);
+    const result = registerUser(signupForm.name, signupForm.email, signupForm.password);
+    setIsLoading(false);
+
+    if (!result.ok) {
+      toast({
+        title: "Signup Failed",
+        description: result.message,
+        variant: "destructive",
+      });
+      return;
+    }
+
       toast({
         title: "Account Created Successfully! 🌱",
         description: "Welcome to FarmFit AI! Please log in.",
       });
       setActiveTab("login");
-    }, 1500);
+
+      setLoginForm({
+        email: signupForm.email,
+        password: "",
+      });
+
+      setSignupForm({
+        name: "",
+        email: "",
+        password: "",
+        confirmPassword: "",
+      });
   };
   
 

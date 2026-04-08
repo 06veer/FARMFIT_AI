@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MapPin } from "lucide-react";
 import axios from "axios";
+import config from "@/config";
 
 export interface CityInfo {
   name: string;
@@ -16,7 +17,7 @@ interface CitySelectorProps {
   onCitySelect: (cityInfo: CityInfo) => void;
 }
 
-const GEO_KEY = "1e0d2ca63c504b1b95b7ba77eb331b6e"; // Replace with your real Geoapify key
+const GEO_KEY = config.weather.googleMapsApiKey;
 
 const CitySelector: React.FC<CitySelectorProps> = ({ onCitySelect }) => {
   const [cityInput, setCityInput] = useState("");
@@ -30,26 +31,40 @@ const CitySelector: React.FC<CitySelectorProps> = ({ onCitySelect }) => {
       setSuggestions([]);
       return;
     }
+
+    if (!GEO_KEY) {
+      setSuggestions([{ name: query.trim() }]);
+      setShowSuggestions(true);
+      return;
+    }
+
     setLoading(true);
     try {
       const res = await axios.get(
-        `https://api.geoapify.com/v1/geocode/autocomplete?text=${encodeURIComponent(
+        `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(
           query
-        )}&apiKey=${GEO_KEY}`
+        )}&key=${GEO_KEY}`
       );
 
       const cities: CityInfo[] =
-        res.data.features?.map((item: any) => ({
-          name: item.properties.city || item.properties.formatted,
-          country: item.properties.country,
-          lat: item.geometry.coordinates[1],
-          lon: item.geometry.coordinates[0],
+        res.data.results?.map((item: any) => ({
+          name:
+            item.address_components?.find((part: any) => part.types?.includes("locality"))
+              ?.long_name ||
+            item.address_components?.find((part: any) =>
+              part.types?.includes("administrative_area_level_1")
+            )?.long_name ||
+            item.formatted_address,
+          country: item.address_components?.find((part: any) => part.types?.includes("country"))
+            ?.long_name,
+          lat: item.geometry?.location?.lat,
+          lon: item.geometry?.location?.lng,
         })) || [];
 
       setSuggestions(cities);
       setShowSuggestions(true);
     } catch (err) {
-      console.error("Geoapify API error:", err);
+      console.error("Google Geocoding API error:", err);
       setSuggestions([]);
     } finally {
       setLoading(false);

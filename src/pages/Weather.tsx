@@ -2,10 +2,10 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Cloud, Sun, CloudRain, CloudSnow } from "lucide-react";
 import axios from "axios";
+import config from "@/config";
 
-// Use the same API key for both Geocoding and Weather APIs
-const GEO_KEY = "AIzaSyCPDHU-JH3wl8XZpWlE9Qu2rYEUSqXGVlQ";
-const WEATHER_KEY = "AIzaSyCPDHU-JH3wl8XZpWlE9Qu2rYEUSqXGVlQ";
+const GEO_KEY = config.weather.googleMapsApiKey;
+const WEATHER_KEY = config.weather.googleWeatherApiKey || config.weather.googleMapsApiKey;
 
 const WeatherIcon = ({ condition, className }: { condition: string; className?: string }) => {
   switch (condition) {
@@ -33,6 +33,11 @@ const WeatherStatus = () => {
   const fetchWeather = async () => {
     if (!location) {
       setError("Please enter a location");
+      return;
+    }
+
+    if (!GEO_KEY || !WEATHER_KEY) {
+      setError("Missing API key. Please set VITE_GOOGLE_MAPS_API_KEY in your .env file.");
       return;
     }
 

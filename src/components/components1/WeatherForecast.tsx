@@ -3,6 +3,7 @@ import { format, fromUnixTime } from 'date-fns';
 import { Loader2, AlertCircle, RefreshCw } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import config from '@/config';
 
 interface WeatherData {
   dt: number;
@@ -32,15 +33,20 @@ const WeatherForecast: React.FC<WeatherForecastProps> = ({
   const [weatherData, setWeatherData] = useState<WeatherData[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const WEATHER_API_KEY = config.weather.weatherApiKey;
 
   const fetchWeatherData = async (selectedCity = city) => {
     try {
       setLoading(true);
       setError(null);
 
+      if (!WEATHER_API_KEY) {
+        throw new Error("Missing API key. Please set VITE_WEATHER_API_KEY in your .env file.");
+      }
+
       // Fetch weather forecast from WeatherAPI
       const weatherRes = await fetch(
-        `https://api.weatherapi.com/v1/forecast.json?key=7f66d230ccd943fb8bd172317252009&q=${encodeURIComponent(
+        `https://api.weatherapi.com/v1/forecast.json?key=${WEATHER_API_KEY}&q=${encodeURIComponent(
           selectedCity
         )}&days=7&aqi=no&alerts=no`
       );
