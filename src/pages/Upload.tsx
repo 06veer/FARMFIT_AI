@@ -1,6 +1,9 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import axios from "axios";
+import { useNavigate } from "react-router-dom";
+import { getCurrentSession } from "@/lib/auth";
+import { farmService } from "@/services/farmService";
 import {
   Upload as UploadIcon,
   FileImage,
@@ -10,6 +13,7 @@ import {
   X,
   TrendingUp,
   Shield,
+  Check,
 } from "lucide-react";
 import {
   Card,
@@ -21,6 +25,7 @@ import {
 import { Button } from "../components/ui/button";
 import { Alert, AlertDescription } from "../components/ui/alert";
 import { Badge } from "../components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
 
 const Upload: React.FC = () => {
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -31,7 +36,9 @@ const Upload: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<any>(null);
   const [dragOver, setDragOver] = useState<"image" | "csv" | null>(null);
-
+  
+  const navigate = useNavigate();
+  const { toast } = useToast();
   const resultsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -112,7 +119,7 @@ const Upload: React.FC = () => {
     }
   };
 
-  // Submit form
+  // Submit form and auto-save to database
   const handleSubmit = async () => {
     if (!imageFile || !csvFile) {
       setError("Please select both an image and a CSV file.");
@@ -135,12 +142,115 @@ const Upload: React.FC = () => {
       );
 
       setResult(response.data);
+
+      // Auto-save to database after analysis
+      await saveAnalysisToDatabase(response.data);
     } catch (err: any) {
       setError(
         err.response?.data?.detail || "Failed to get analysis from server."
       );
     } finally {
       setLoading(false);
+    }
+  };
+
+  // Save analysis data to database
+  const saveAnalysisToDatabase = async (analysisResult: any) => {
+    try {
+      const session = getCurrentSession();
+      if (!session || !session.userId) {
+        toast({
+          title: "Error",
+          description: "Please log in to save data",
+          variant: "destructive",
+        });
+        navigate("/login");
+        return;
+      }
+
+      const userId = session.userId;
+      const now = new Date();
+      // Format timestamp as MySQL DATETIME: YYYY-MM-DD HH:MM:SS
+      const timestamp = now.toISOString().slice(0, 19).replace('T', ' ');
+
+      // Log the full analysis result to see all available fields
+      console.log("=== FULL ANALYSIS RESULT ===");
+      console.log("Full result:", JSON.stringify(analysisResult, null, 2));
+      console.log("dataset_analysis:", JSON.stringify(analysisResult.dataset_analysis, null, 2));
+
+      // Extract data from the analysis result - Only required attributes
+      const farmData = {
+        user_id: userId,
+        timestamp,
+        air_temperature_C: analysisResult.dataset_analysis?.temperature_C, // API provides temperature_C
+        soil_temperature_C: null, // Not provided by API
+        relative_humidity_pct: analysisResult.dataset_analysis?.relative_humidity_pct,
+        soil_moisture_pct: analysisResult.dataset_analysis?.soil_moisture_pct,
+        soil_pH: analysisResult.dataset_analysis?.soil_pH,
+        soil_EC_dS_m: analysisResult.dataset_analysis?.soil_EC_dS_m,
+        nitrate_ppm: analysisResult.dataset_analysis?.nitrate_ppm,
+        phosphorus_ppm: analysisResult.dataset_analysis?.phosphorus_ppm,
+        potassium_ppm: analysisResult.dataset_analysis?.potassium_ppm,
+        leaf_wetness_pct: null, // Not provided by API
+        solar_radiation_W_m2: null, // Not provided by API
+        wind_speed_m_s: null, // Not provided by API
+        rainfall_mm: analysisResult.dataset_analysis?.rainfall_mm,
+        irrigation_event: analysisResult.dataset_analysis?.irrigation_event ? 1 : 0,
+        fertilizer_event: analysisResult.dataset_analysis?.fertilizer_event ? 1 : 0,
+        pesticide_level_ppm: analysisResult.dataset_analysis?.pesticide_level_ppm,
+        disease_risk_score: analysisResult.dataset_analysis?.disease_risk_percentage / 100,
+        disease_observed: analysisResult.dataset_analysis?.disease_observed ? 1 : 0,
+        growth_stage_emergence: 0,
+        growth_stage_grand_growth: analysisResult.dataset_analysis?.growth_stage === "grand_growth" ? 1 : 0,
+        growth_stage_maturity: analysisResult.dataset_analysis?.growth_stage === "maturity" ? 1 : 0,
+        growth_stage_tillering: analysisResult.dataset_analysis?.growth_stage === "tillering" ? 1 : 0,
+      };
+
+      console.log("=== EXTRACTED FARM DATA ===");
+      console.log("Farm Data being sent:", JSON.stringify(farmData, null, 2));
+
+      // Check if data already exists
+      const checkResponse = await farmService.checkFarmData(
+        userId,
+        timestamp
+      );
+
+      let saveResponse;
+      if (checkResponse.ok && checkResponse.exists && checkResponse.id) {
+        // Update existing record
+        saveResponse = await farmService.updateFarmData(checkResponse.id, farmData);
+        if (saveResponse.ok) {
+          toast({
+            title: "Success",
+            description: "Data saved to Dashboard",
+          });
+        }
+      } else {
+        // Save new record
+        saveResponse = await farmService.saveFarmData(farmData);
+        if (saveResponse.ok) {
+          toast({
+            title: "Success",
+            description: "Data saved to Dashboard",
+          });
+        }
+      }
+
+      if (!saveResponse.ok) {
+        console.error("Full error response:", saveResponse);
+        toast({
+          title: "Error",
+          description: saveResponse.message || "Unknown error occurred",
+          variant: "destructive",
+        });
+      }
+    } catch (err) {
+      console.error("Save error:", err);
+      toast({
+        title: "Error",
+        description: "Failed to save data to database",
+        variant: "destructive",
+      });
     }
   };
 
@@ -417,6 +527,16 @@ const Upload: React.FC = () => {
                 </p>
               </CardContent>
             </Card>
+          </div>
+
+          {/* Auto-save success message */}
+          <div className="mt-8 text-center">
+            <div className="flex items-center justify-center gap-3 p-4 bg-green-50 border border-green-200 rounded-lg">
+              <Check className="h-6 w-6 text-green-600" />
+              <span className="text-lg font-semibold text-green-700">
+                Data automatically saved to Dashboard!
+              </span>
+            </div>
           </div>
         </motion.div>
       )}

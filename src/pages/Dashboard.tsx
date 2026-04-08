@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -20,13 +20,26 @@ import {
 } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 import dashboardPreview from "@/assets/dashboard-preview.jpg";
-import LiveAlerts from "../pages/LiveAlerts";
+import LiveAlertsComponent from "@/components/LiveAlerts";
 import WeatherStatus from "../components/WeatherStatus";
 import EnvironmentalConditions from "@/components/EnvironmentalConditions";
+import EnvironmentalMetrics from "@/components/EnvironmentalMetrics";
+import { getCurrentSession } from "@/lib/auth";
+import { useFarmData } from "@/hooks/useFarmData";
 
 const Dashboard = () => {
   const [selectedTimeRange, setSelectedTimeRange] = useState("7d");
+  const [userId, setUserId] = useState<number | null>(null);
+  const { farmDataList } = useFarmData(userId);
   
+  // Fetch session on mount
+  useEffect(() => {
+    const session = getCurrentSession();
+    if (session && session.userId) {
+      setUserId(session.userId);
+    }
+  }, []);
+
   // Sample data for charts
   const vegetationData = [
     { date: "2024-01-01", ndvi: 0.65, moisture: 45 },
@@ -48,32 +61,6 @@ const Dashboard = () => {
     { date: "2024-01-07", temp: 28, humidity: 52 }
   ];
 
-
-
-  const soilMetrics = [
-    { label: "Soil Moisture", value: 32, unit: "%", status: "low", icon: Droplets },
-    { label: "Air Temperature", value: 28, unit: "°C", status: "normal", icon: Thermometer },
-    { label: "Humidity", value: 52, unit: "%", status: "normal", icon: Wind },
-    { label: "Leaf Wetness", value: 15, unit: "%", status: "low", icon: Activity }
-  ];
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "high": return "text-destructive";
-      case "medium": return "text-warning";
-      case "low": return "text-muted-foreground";
-      default: return "text-success";
-    }
-  };
-
-  const getAlertVariant = (severity: string) => {
-    switch (severity) {
-      case "high": return "destructive";
-      case "medium": return "outline";
-      default: return "secondary";
-    }
-  };
-
   return (
     <div className="min-h-screen bg-secondary/30 p-4 md:p-6 mt-[10vh]">
       <div className="max-w-7xl mx-auto space-y-6">
@@ -90,7 +77,7 @@ const Dashboard = () => {
           
           <div className="flex items-center gap-2">
             <div className="flex border rounded-lg bg-background">
-              {["24h", "7d"].map((range) => (
+              {["7d"].map((range) => (
                 <Button
                   key={range}
                   variant={selectedTimeRange === range ? "default" : "ghost"}
@@ -109,40 +96,14 @@ const Dashboard = () => {
           </div>
         </div>
         {/* Metrics Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {soilMetrics.map((metric, index) => (
-            <Card key={index} className="card-gradient hover-lift border-0">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between mb-2">
-                  <metric.icon className={`h-5 w-5 ${getStatusColor(metric.status)}`} />
-                  <Badge variant={metric.status === "low" ? "destructive" : "secondary"}>
-                    {metric.status}
-                  </Badge>
-                </div>
-                <div className="space-y-1">
-                  <p className="text-sm font-medium text-muted-foreground">
-                    {metric.label}
-                  </p>
-                  <p className="text-2xl font-bold text-foreground">
-                    {metric.value}{metric.unit}
-                  </p>
-                </div>
-                <Progress 
-                  value={metric.value} 
-                  className="mt-3" 
-                  // Add color based on status
-                />
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+        <EnvironmentalMetrics latestData={farmDataList.length > 0 ? farmDataList[0] : null} />
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <LiveAlerts />
+          <LiveAlertsComponent latestData={farmDataList.length > 0 ? farmDataList[0] : null} />
           <WeatherStatus />
         </div>
 
-        <EnvironmentalConditions />
+        <EnvironmentalConditions latestData={farmDataList.length > 0 ? farmDataList[0] : null} />
 
         {/* Charts Section */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -242,122 +203,6 @@ const Dashboard = () => {
                     />
                   </AreaChart>
                 </ResponsiveContainer>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Alerts & Risk Zones */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Alerts Section */}
-          <div className="lg:col-span-2">
-            <Card className="card-gradient border-0">
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <CardTitle className="flex items-center gap-2">
-                      <AlertTriangle className="h-5 w-5 text-warning" />
-                      Active Alerts
-                    </CardTitle>
-                    <CardDescription>
-                      Current risks and notifications
-                    </CardDescription>
-                  </div>
-                  <Button variant="outline" size="sm">
-                    <Settings className="h-4 w-4 mr-2" />
-                    Configure
-                  </Button>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {[
-                    {
-                      id: 1,
-                      title: "Low Soil Moisture",
-                      severity: "high",
-                      description: "Sector 3 moisture levels critical",
-                      time: "2 hours ago"
-                    },
-                    {
-                      id: 2,
-                      title: "Temperature Warning",
-                      severity: "medium", 
-                      description: "Above average temperatures detected",
-                      time: "4 hours ago"
-                    }
-                  ].map((alert) => (
-                    <div key={alert.id} className="flex items-start space-x-4 p-4 rounded-lg bg-background/50">
-                      <AlertTriangle className={`h-5 w-5 mt-0.5 ${getStatusColor(alert.severity)}`} />
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
-                          <p className="font-medium text-foreground">{alert.title}</p>
-                          <Badge variant={getAlertVariant(alert.severity)} className="text-xs">
-                            {alert.severity}
-                          </Badge>
-                        </div>
-                        <p className="text-sm text-muted-foreground mb-1">
-                          {alert.description}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {alert.time}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Risk Zones */}
-          <Card className="card-gradient border-0">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Map className="h-5 w-5 text-destructive" />
-                Risk Zones
-              </CardTitle>
-              <CardDescription>
-                Predicted high-risk areas
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <div className="p-4 rounded-lg bg-destructive/10 border border-destructive/20">
-                  <div className="flex items-center gap-2 mb-2">
-                    <div className="w-3 h-3 rounded-full bg-destructive"></div>
-                    <p className="font-medium text-foreground">Sector 3</p>
-                  </div>
-                  <p className="text-sm text-muted-foreground mb-2">
-                    High pest activity risk
-                  </p>
-                  <Progress value={85} className="h-2" />
-                  <p className="text-xs text-muted-foreground mt-1">85% risk level</p>
-                </div>
-
-                <div className="p-4 rounded-lg bg-warning/10 border border-warning/20">
-                  <div className="flex items-center gap-2 mb-2">
-                    <div className="w-3 h-3 rounded-full bg-warning"></div>
-                    <p className="font-medium text-foreground">Sector 7</p>
-                  </div>
-                  <p className="text-sm text-muted-foreground mb-2">
-                    Drought stress potential
-                  </p>
-                  <Progress value={65} className="h-2" />
-                  <p className="text-xs text-muted-foreground mt-1">65% risk level</p>
-                </div>
-
-                <div className="p-4 rounded-lg bg-success/10 border border-success/20">
-                  <div className="flex items-center gap-2 mb-2">
-                    <div className="w-3 h-3 rounded-full bg-success"></div>
-                    <p className="font-medium text-foreground">Sector 1-2</p>
-                  </div>
-                  <p className="text-sm text-muted-foreground mb-2">
-                    Optimal conditions
-                  </p>
-                  <Progress value={15} className="h-2" />
-                  <p className="text-xs text-muted-foreground mt-1">15% risk level</p>
-                </div>
               </div>
             </CardContent>
           </Card>

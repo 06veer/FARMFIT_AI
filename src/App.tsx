@@ -27,7 +27,7 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 const CropHealth = lazy(() => import("./pages/CropHealth"));
 const LiveAlerts = lazy(() => import("./pages/LiveAlerts"));
 const Weather = lazy(() => import("./pages/Weather"));
-const EnvironmentalConditions = lazy(() => import("./components/EnvironmentalConditions"));
+const Environmental = lazy(() => import("./pages/Environmental"));
 const Indexcopy = lazy(() => import("./pages/Indexcopy"));
 
 // Loading fallback component
@@ -97,10 +97,10 @@ function AnimatedRoutes() {
           } 
         />
         <Route 
-          path="/EnvironmentalConditions" 
+          path="/environmental-conditions" 
           element={
             <Suspense fallback={<LoadingFallback />}>
-              <ProtectedRoute><Layoutnew><DashboardLayout><EnvironmentalConditions /></DashboardLayout></Layoutnew></ProtectedRoute>
+              <ProtectedRoute><Layoutnew><DashboardLayout><Environmental /></DashboardLayout></Layoutnew></ProtectedRoute>
             </Suspense>
           } 
         />

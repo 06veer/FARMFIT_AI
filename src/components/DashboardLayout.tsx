@@ -1,6 +1,7 @@
-import { ReactNode, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { ReactNode, useState, useEffect } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import logo from '@/assets/logo.png';
+import { getCurrentSession } from "@/lib/auth";
 
 import { 
   SidebarProvider, 
@@ -14,6 +15,13 @@ import {
 } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { 
   LayoutDashboard, 
   Sprout, 
@@ -25,7 +33,6 @@ import {
   User,
   HelpCircle
 } from "lucide-react";
-import path from "path";
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -33,14 +40,32 @@ interface DashboardLayoutProps {
 
 const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   const location = useLocation();
-  // Removed unused sidebar state
+  const navigate = useNavigate();
+  const [userInitial, setUserInitial] = useState("U");
+  const [userEmail, setUserEmail] = useState("");
+
+  useEffect(() => {
+    const session = getCurrentSession();
+    if (session && session.email) {
+      // Get first letter of email (before @) as initial
+      const initial = session.email.charAt(0).toUpperCase();
+      setUserInitial(initial);
+      setUserEmail(session.email);
+    }
+  }, []);
+
+  const handleLogout = () => {
+    // Clear authentication from localStorage
+    localStorage.removeItem("auth");
+    // Redirect to login
+    navigate("/login");
+  };
 
   const navItems = [
     { name: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
-    { name: "Crop Health", path: "/crop-health", icon: Sprout },
     { name: "Live Alerts", path: "/live-alerts", icon: Bell },
     { name: "Weather", path: "/weather", icon: CloudSun },
-    { name: "Environmental Conditions" , path:"/EnvironmentalConditions", icon:BarChart3}
+    { name: "Environmental Conditions", path: "/environmental-conditions", icon: BarChart3 }
   ];
 
   const isActive = (path: string) => location.pathname === path;
@@ -86,10 +111,6 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
           </SidebarContent>
     
           <SidebarFooter className="p-4 border-t">
-            <Button variant="ghost" className="w-full justify-start">
-              <LogOut className="h-4 w-4 mr-2" />
-              Logout
-            </Button>
           </SidebarFooter>
         </Sidebar>
         </SidebarProvider>
@@ -108,15 +129,23 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
               </p>
             </div>
             <div className="flex items-center gap-4">
-              <Button variant="outline" size="sm" asChild>
-                <Link to="/live-alerts">
-                  <Bell className="h-4 w-4 mr-2" />
-                  Notifications
-                </Link>
-              </Button>
-              <Avatar className="h-8 w-8 hover:ring-2 hover:ring-primary transition-smooth">
-                <AvatarFallback>AW</AvatarFallback>
-              </Avatar>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Avatar className="h-8 w-8 hover:ring-2 hover:ring-primary transition-smooth cursor-pointer">
+                    <AvatarFallback>{userInitial}</AvatarFallback>
+                  </Avatar>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  <div className="px-2 py-1.5">
+                    <p className="text-sm font-medium text-foreground">{userEmail}</p>
+                  </div>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={handleLogout} className="text-red-600">
+                    <LogOut className="w-4 h-4 mr-2" />
+                    <span>Logout</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </div>
           {children}
