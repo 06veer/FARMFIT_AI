@@ -112,7 +112,7 @@ const EnvironmentalMetrics: React.FC<EnvironmentalMetricsProps> = ({ latestData 
                 {metric.label}
               </p>
               <p className="text-2xl font-bold text-foreground">
-                {metric.value}
+                {typeof metric.value === 'number' ? metric.value.toFixed(2) : metric.value}
                 {metric.unit}
               </p>
             </div>

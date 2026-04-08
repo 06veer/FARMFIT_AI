@@ -134,8 +134,8 @@ const EnvironmentalConditions: React.FC<EnvironmentalConditionsProps> = ({ lates
         name: "Air Temperature",
         range: "20-30°C optimal",
         status: getStatus("Air Temperature", airTemp),
-        value: `${formatValue(airTemp, 1)}°C`, // From DB: air_temperature_C
-        change: `Current reading: ${formatValue(airTemp, 1)}°C`,
+        value: `${formatValue(airTemp, 2)}°C`, // From DB: air_temperature_C
+        change: `Current reading: ${formatValue(airTemp, 2)}°C`,
         progress: Math.min((Math.max(0, airTemp) / 40) * 100, 100),
         icon: <Thermometer className="w-6 h-6 text-muted-foreground" />,
       },
@@ -143,8 +143,8 @@ const EnvironmentalConditions: React.FC<EnvironmentalConditionsProps> = ({ lates
         name: "Soil Moisture",
         range: "40-70% optimal",
         status: getStatus("Soil Moisture", soilMoisture),
-        value: `${formatValue(soilMoisture, 1)}%`, // From DB: soil_moisture_pct (÷10)
-        change: `Current: ${formatValue(soilMoisture, 1)}%`,
+        value: `${formatValue(soilMoisture, 2)}%`, // From DB: soil_moisture_pct (÷10)
+        change: `Current: ${formatValue(soilMoisture, 2)}%`,
         progress: Math.min(Math.max(0, soilMoisture), 100),
         icon: <Droplets className="w-6 h-6 text-muted-foreground" />,
       },
@@ -152,8 +152,8 @@ const EnvironmentalConditions: React.FC<EnvironmentalConditionsProps> = ({ lates
         name: "Air Humidity",
         range: "40-70% optimal",
         status: getStatus("Air Humidity", humidity),
-        value: `${formatValue(humidity, 1)}%`, // From DB: relative_humidity_pct
-        change: `Current: ${formatValue(humidity, 1)}%`,
+        value: `${formatValue(humidity, 2)}%`, // From DB: relative_humidity_pct
+        change: `Current: ${formatValue(humidity, 2)}%`,
         progress: Math.min(Math.max(0, humidity), 100),
         icon: <Activity className="w-6 h-6 text-muted-foreground" />,
       },
@@ -161,8 +161,8 @@ const EnvironmentalConditions: React.FC<EnvironmentalConditionsProps> = ({ lates
         name: "Wind Speed",
         range: "5-25 km/h optimal",
         status: getStatus("Wind Speed", windSpeed),
-        value: `${formatValue(windSpeed, 1)} km/h`, // From DB: wind_speed_m_s (default: 12)
-        change: `Current: ${formatValue(windSpeed, 1)} km/h (Light breeze)`,
+        value: `${formatValue(windSpeed, 2)} km/h`, // From DB: wind_speed_m_s (default: 12)
+        change: `Current: ${formatValue(windSpeed, 2)} km/h (Light breeze)`,
         progress: Math.min((windSpeed / 25) * 100, 100),
         icon: <Wind className="w-6 h-6 text-muted-foreground" />,
       },
@@ -170,8 +170,8 @@ const EnvironmentalConditions: React.FC<EnvironmentalConditionsProps> = ({ lates
         name: "Solar Radiation",
         range: "200-800 W/m² optimal",
         status: getStatus("Solar Radiation", solarRadiation),
-        value: `${formatValue(solarRadiation, 1)} W/m²`, // From DB: solar_radiation_W_m2 (default: 500)
-        change: `Current: ${formatValue(solarRadiation, 1)} W/m² (Moderate sun)`,
+        value: `${formatValue(solarRadiation, 2)} W/m²`, // From DB: solar_radiation_W_m2 (default: 500)
+        change: `Current: ${formatValue(solarRadiation, 2)} W/m² (Moderate sun)`,
         progress: Math.min((solarRadiation / 800) * 100, 100),
         icon: <Sun className="w-6 h-6 text-muted-foreground" />,
       },
@@ -179,8 +179,8 @@ const EnvironmentalConditions: React.FC<EnvironmentalConditionsProps> = ({ lates
         name: "Rainfall",
         range: "0-10 mm optimal",
         status: getStatus("Rainfall", rainfall),
-        value: rainfall > 0 ? `${formatValue(rainfall, 1)} mm` : "None", // From DB: rainfall_mm
-        change: `Current: ${formatValue(rainfall, 1)} mm`,
+        value: rainfall > 0 ? `${formatValue(rainfall, 2)} mm` : "None", // From DB: rainfall_mm
+        change: `Current: ${formatValue(rainfall, 2)} mm`,
         progress: Math.min((rainfall / 10) * 100, 100),
         icon: <Gauge className="w-6 h-6 text-muted-foreground" />,
       },

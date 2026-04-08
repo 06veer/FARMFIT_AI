@@ -72,7 +72,7 @@ const LiveAlertsPage = () => {
           id: 1,
           severity: 'high',
           title: 'Low Soil Moisture',
-          description: `Soil moisture is ${soilMoisture.toFixed(1)}%. Consider activating the irrigation system.`,
+          description: `Soil moisture is ${soilMoisture.toFixed(2)}%. Consider activating the irrigation system.`,
           time: 'Just now',
         });
       } else if (soilMoisture > 80) {
@@ -80,7 +80,7 @@ const LiveAlertsPage = () => {
           id: 2,
           severity: 'medium',
           title: 'High Soil Moisture',
-          description: `Soil moisture is ${soilMoisture.toFixed(1)}%. Risk of waterlogging detected.`,
+          description: `Soil moisture is ${soilMoisture.toFixed(2)}%. Risk of waterlogging detected.`,
           time: 'Just now',
         });
       }
@@ -94,7 +94,7 @@ const LiveAlertsPage = () => {
           id: 3,
           severity: 'high',
           title: 'Low Temperature Alert',
-          description: `Air temperature is ${airTemp.toFixed(1)}°C. Consider frost protection measures.`,
+          description: `Air temperature is ${airTemp.toFixed(2)}°C. Consider frost protection measures.`,
           time: 'Just now',
         });
       } else if (airTemp > 35) {
@@ -102,7 +102,7 @@ const LiveAlertsPage = () => {
           id: 4,
           severity: 'high',
           title: 'High Temperature Alert',
-          description: `Air temperature is ${airTemp.toFixed(1)}°C. Risk of heat stress on plants.`,
+          description: `Air temperature is ${airTemp.toFixed(2)}°C. Risk of heat stress on plants.`,
           time: 'Just now',
         });
       }
@@ -116,7 +116,7 @@ const LiveAlertsPage = () => {
           id: 5,
           severity: 'medium',
           title: 'Low Humidity Alert',
-          description: `Humidity is ${humidity.toFixed(1)}%. Air is too dry for optimal plant growth.`,
+          description: `Humidity is ${humidity.toFixed(2)}%. Air is too dry for optimal plant growth.`,
           time: 'Just now',
         });
       } else if (humidity > 80) {
@@ -124,7 +124,7 @@ const LiveAlertsPage = () => {
           id: 6,
           severity: 'high',
           title: 'High Humidity Alert',
-          description: `Humidity is ${humidity.toFixed(1)}%. High risk of fungal diseases.`,
+          description: `Humidity is ${humidity.toFixed(2)}%. High risk of fungal diseases.`,
           time: 'Just now',
         });
       }
@@ -149,7 +149,7 @@ const LiveAlertsPage = () => {
         id: 8,
         severity: 'low',
         title: 'Pesticide Level Notice',
-        description: `Current pesticide level: ${pesticideLevel.toFixed(4)} PPM.`,
+        description: `Current pesticide level: ${pesticideLevel.toFixed(2)} PPM.`,
         time: 'Just now',
       });
     }
